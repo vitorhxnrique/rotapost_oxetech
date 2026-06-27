@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cadastro de Produtos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+      <h1 class="mb-1 text-2xl font-bold text-slate-800">Cadastrar produto</h1>
+      <p class="mb-6 text-sm text-slate-500">POST /produtos</p>
+
+      <form id="form" class="space-y-4">
+        <div>
+          <label for="nome" class="mb-1 block text-sm font-medium text-slate-700">Nome</label>
+          <input
+            id="nome"
+            name="nome"
+            type="text"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+            placeholder="Ex.: Teclado mecânico"
+          />
+        </div>
+
+        <div>
+          <label for="preco" class="mb-1 block text-sm font-medium text-slate-700">Preço</label>
+          <input
+            id="preco"
+            name="preco"
+            type="number"
+            step="0.01"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+            placeholder="Ex.: 199.90"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white transition hover:bg-indigo-700"
+        >
+          Enviar
+        </button>
+      </form>
+
+      <div id="resultado" class="mt-5 hidden rounded-lg p-3 text-sm"></div>
+    </div>
+
+    <script>
+      const form = document.getElementById("form");
+      const resultado = document.getElementById("resultado");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const payload = {
+          nome: document.getElementById("nome").value,
+          preco: document.getElementById("preco").value,
+        };
+
+        const resposta = await fetch("/produtos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const dados = await resposta.json();
+        resultado.classList.remove("hidden", "bg-green-50", "text-green-700", "bg-red-50", "text-red-700");
+
+        if (resposta.ok) {
+          resultado.classList.add("bg-green-50", "text-green-700");
+          resultado.textContent = dados.mensagem;
+        } else {
+          resultado.classList.add("bg-red-50", "text-red-700");
+          resultado.textContent = dados.erros.join(" ");
+        }
+      });
+    </script>
+  </body>
+</html>
